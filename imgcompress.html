@@ -81,13 +81,13 @@ button{font:inherit;cursor:pointer}
 </div></div>
 <script>
 const $=s=>document.querySelector(s),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let name='你',nameM='▯',p=0,bn=0,BP=2,busy=true,ended=false,muted=false,times=[],bpm=70,pulse=0,AC,mg,wet,nb,dg,tg;
+let hx=0,hy=0,hn=0,aw=0,pre=0,quiet=false,away=0,fl,name='你',nameM='▯',p=0,bn=0,BP=2,busy=true,ended=false,muted=false,times=[],bpm=70,pulse=0,AC,mg,wet,nb,dg,tg;
 const bc=document.createElement('canvas');bc.width=bc.height=360;
 const cv=$('#bun'),cx=cv.getContext('2d');cv.width=cv.height=360;
 const mir=$('#mir'),mx=mir.getContext('2d');mir.width=100;mir.height=160;
 const bites=[],drops=[],steam=Array.from({length:14},()=>({x:Math.random()*360,y:Math.random()*360,s:.3+Math.random()*.6,r:20+Math.random()*25}));
 let CAP=[];
-const ACH=[["第一口","清理进度 10%，继续保持！"],["懂你","口味档案已更新：您习惯先咬左上。"],["越来越香","已为您清理 30 笼，比 87% 的用户更快。"],["同频","您的节奏已被记住。"],["过半了","您已完成一半。"],["剩得不多","剩得不多了，我们都在期待。"],["一个不剩","一个不剩，才是真的清理。"],["你做得很好","你做得很好。"],["快要全部了","快要全部了。"]];
+const ACH=[["第一口","清理进度 10%，继续保持！"],["懂你",()=>"口味档案已更新：您习惯先咬"+habit()+"。"],["越来越香","已为您清理 30 笼，比 87% 的用户更快。"],["同频","您的节奏已被记住。"],["过半了","您已完成一半。"],["剩得不多","剩得不多了，我们都在期待。"],["一个不剩","一个不剩，才是真的清理。"],["你做得很好","你做得很好。"],["快要全部了","快要全部了。"]];
 /* ---------- bun ---------- */
 function drawBun(){const c=bc.getContext('2d');c.globalCompositeOperation='source-over';c.clearRect(0,0,360,360);
  const q=p/100,h=38-30*Math.min(1,q*1.6),s=70-60*q,l=80-28*q*q,cX=180,cY=180,R=130;
@@ -106,20 +106,34 @@ function drawMir(){mx.globalCompositeOperation='source-over';mx.clearRect(0,0,10
  if(p>=80){mx.globalCompositeOperation='source-over';mx.strokeStyle='rgba(255,255,255,.4)';mx.lineWidth=1;mx.beginPath();mx.arc(50,44,24,0,7);mx.stroke();mx.beginPath();mx.ellipse(50,128,44,40,0,Math.PI,0);mx.stroke()}}
 function bite(ex,ey){const R=cv.getBoundingClientRect(),k=360/R.width;let x=(ex-R.left)*k+(Math.random()-.5)*28,y=(ey-R.top)*k+(Math.random()-.5)*28;
  const dx=x-180,dy=y-180,d=Math.hypot(dx,dy);if(d>120){x=180+dx/d*120;y=180+dy/d*120}
+ if(bn==0&&!quiet&&p<20){hx+=x-180;hy+=y-180;hn++}
  const c=bc.getContext('2d'),an=Math.atan2(y-180,x-180);let bx=180+Math.cos(an)*140,by=180+Math.sin(an)*140,br=88;
  if(bn>0){const im=c.getImageData(0,0,360,360).data;let sx=0,sy=0,n=0;for(let i=3;i<im.length;i+=64){if(im[i]>128){const j=(i-3)/4;sx+=j%360;sy+=(j/360|0);n++}}if(n){bx=sx/n;by=sy/n;br=108}}
  const ph=Math.random()*6,qq=p/100;c.globalCompositeOperation='source-atop';c.fillStyle=`hsl(${40-30*qq},${55-25*qq}%,${88-34*qq}%)`;jag(c,bx,by,br+7,ph);c.fill();c.globalCompositeOperation='destination-out';jag(c,bx,by,br,ph);c.fill();x=bx*.6+72;y=by*.6+72;
  bites.push({x:(x-180)/130,y:(y-180)/130,r:.09,p:ph});drawMir();
  const h=Math.max(0,40-52*p/100);for(let i=0;i<9;i++)drops.push({x,y,vx:(Math.random()-.5)*5,vy:-Math.random()*5-1,l:1,h});
- sBite(0,0,1);hap(p>=40?[10,24,18]:8);if(p>=70)sBite(.14,-.9,.6);
- if(++bn>=BP){bn=0;done()}}
+ if(!quiet){sBite(0,0,1);hap(p>=40?[10,24,18]:8);if(p>=70)sBite(.14,-.9,.6)}
+ fav(bc);if(++bn>=BP){bn=0;done()}}
 function done(){p++;bc.getContext('2d').clearRect(0,0,360,360);for(let i=0;i<14;i++)drops.push({x:180+(Math.random()-.5)*160,y:200,vx:(Math.random()-.5)*3,vy:-Math.random()*3,l:1,h:Math.max(0,40-52*p/100)});
- hud();if(p>=100)return end();if(p%10==0)return stage();busy=true;setTimeout(()=>{drawBun();busy=false},240)}
+ hud();if(p>=100)return end();if(p%10==0)return stage();busy=true;setTimeout(()=>{fresh();busy=false},240)}
+/* ---------- habit / away / tab ---------- */
+function habit(){if(!hn)return'正中';const h=hx/hn,v=hy/hn,m=Math.hypot(h,v);if(m<24)return'正中';return(Math.abs(h)<m*.38?'':h<0?'左':'右')+(Math.abs(v)<m*.38?'':v<0?'上':'下')}
+function fresh(){drawBun();habitBite();fav(bc)}
+function habitBite(){if(p<20||!hn||ended)return;/* 新包子在玩家惯用位置预置缺口，不计入口数 */
+ const a=Math.atan2(hy,hx),c=bc.getContext('2d'),ph=Math.random()*6,qq=p/100,bx=180+Math.cos(a)*140,by=180+Math.sin(a)*140;
+ c.globalCompositeOperation='source-atop';c.fillStyle=`hsl(${40-30*qq},${55-25*qq}%,${88-34*qq}%)`;jag(c,bx,by,95,ph);c.fill();c.globalCompositeOperation='destination-out';jag(c,bx,by,88,ph);c.fill();c.globalCompositeOperation='source-over';pre++}
+function ttl(){if(ended)return;const s=document.hidden&&p>=30?(p>=60?' · 进行中':' · 自动清理中'):'';document.title=p>=90?nameM+s:p>=60?'清理房间 '+p+'% · '+nameM+s:'清理房间 '+p+'%'+s}
+function fav(src){try{if(!fl){fl=document.createElement('link');fl.rel='icon';document.head.append(fl)}const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),k=Math.min(64/src.width,64/src.height);g.drawImage(src,(64-src.width*k)/2,(64-src.height*k)/2,src.width*k,src.height*k);fl.href=c.toDataURL()}catch(e){}}
+function ghost(){if(busy||ended)return;const R=cv.getBoundingClientRect(),k=360/R.width,a=Math.atan2(hy,hx),r=Math.min(110,hn?Math.hypot(hx,hy)/hn:0);quiet=true;aw++;bite(R.left+(180+Math.cos(a)*r)/k,R.top+(180+Math.sin(a)*r)/k);quiet=false}
+document.addEventListener('visibilitychange',()=>{ttl();if(document.hidden){away=Date.now();return}
+ const ms=away?Date.now()-away:0;away=0;if(ended||busy||p<30||ms<5000)return;
+ const n=ms>20000?2:1,msg=p<60?'欢迎回来。您离开期间，清理进度已自动更新。':p<85?'您不在的时候，有人替您咬了一口。':'你不在的时候，它没有停。',c=$('#cap');
+ c.textContent=msg;setTimeout(()=>{if(c.textContent==msg)cap(Math.floor(p/10))},6000);for(let i=0;i<n;i++)setTimeout(ghost,900+i*800)});
 function stage(){const i=p/10;ach(i-1);busy=true;$('#night').classList.add('on');
- setTimeout(()=>{cap(i);drawBun();hud();edge();drawMir()},1100);setTimeout(()=>{$('#night').classList.remove('on');busy=false},2500)}
-function ach(i){const a=ACH[i];if(!a)return;const e=$('#ach');e.innerHTML='<b>★ 成就解锁：'+a[0]+'</b><br>'+a[1];e.classList.add('on');setTimeout(()=>e.classList.remove('on'),3400);ding()}
-function cap(i){const c=$('#cap');c.style.opacity=0;setTimeout(()=>{c.textContent=CAP[i];c.style.opacity=1},300)}
-function hud(){const q=p/100;$('#pct').textContent=p+'%';$('#fill').style.width=p+'%';document.title='清理房间 '+p+'%';
+ setTimeout(()=>{cap(i);fresh();hud();edge();drawMir()},1100);setTimeout(()=>{$('#night').classList.remove('on');busy=false},2500)}
+function ach(i){const a=ACH[i];if(!a)return;const e=$('#ach');e.innerHTML='<b>★ 成就解锁：'+a[0]+'</b><br>'+(typeof a[1]=='function'?a[1]():a[1]);e.classList.add('on');setTimeout(()=>e.classList.remove('on'),3400);ding()}
+function cap(i){const c=$('#cap');c.style.opacity=0;setTimeout(()=>{c.textContent=typeof CAP[i]=='function'?CAP[i]():CAP[i];c.style.opacity=1},300)}
+function hud(){const q=p/100;$('#pct').textContent=p+'%';$('#fill').style.width=p+'%';ttl();
  $('#alive').textContent=p>=70?'尚存 '+(100-p):'';
  $('#pl').style.height=$('#pr').style.height=((1-q+(Math.floor(p/10)==2?.14:0))*52)+'vh';
  if(p>=80){$('#win').style.opacity=0;$('#door').style.opacity=0}
@@ -159,18 +173,18 @@ cv.addEventListener('pointerdown',e=>{if(busy)return;$('#hint').style.opacity=0;
  if(times.length>2){const a=(times[times.length-1]-times[0])/(times.length-1);bpm=clamp(60000/(a*1.5),48,120)}bite(e.clientX,e.clientY)});
 $('#cancel').onclick=()=>{if(!ended)$('#cancel').innerHTML='<span class="spin"></span>正在为您取消…'};
 $('#start').onclick=()=>{name=($('#nm').value.trim()||'你').slice(0,6);const a=[...name];nameM=(a.length>1?a.slice(0,-1).join(''):'')+'▯';
- CAP=["第 1 天 · 客厅里堆着一百笼小笼包，热气蒙住了窗。","第 2 天 · 箱里夹着一张卡：口味档案已更新——您习惯先咬左上。","第 3 天 · 剩余箱数没降反升。褶，数错了，是 19。","第 4 天 · 热气一起一伏，像在呼气。","第 5 天 · 皮薄得发透，里面是暖色的。房东的短信，语气变了。","第 6 天 · 褶成了螺旋。你的头像，指纹没了。","第 7 天 · 收件人栏写着“"+nameM+"”，少了几笔。镜子里缺了一口——缺的位置，和你咬的一样。","第 8 天 · 不再冒热气了。多出一个数字：尚存。","第 9 天 · 门和窗不见了。页面边缘，有什么在咬。","第 10 天 · 只剩最后一笼。它和镜子里的你一样大。"];
+ CAP=["第 1 天 · 客厅里堆着一百笼小笼包，热气蒙住了窗。",()=>"第 2 天 · 箱里夹着一张卡：口味档案已更新——您习惯先咬"+habit()+"。","第 3 天 · 剩余箱数没降反升。褶，数错了，是 19。","第 4 天 · 热气一起一伏，像在呼气。每笼都已经少了一口——正是您习惯咬的位置。","第 5 天 · 皮薄得发透，里面是暖色的。房东的短信，语气变了。","第 6 天 · 褶成了螺旋。你的头像，指纹没了。","第 7 天 · 收件人栏写着“"+nameM+"”，少了几笔。镜子里缺了一口——缺的位置，和你咬的一样。","第 8 天 · 不再冒热气了。多出一个数字：尚存。","第 9 天 · 门和窗不见了。页面边缘，有什么在咬。","第 10 天 · 只剩最后一笼。它和镜子里的你一样大。"];
  initAudio();if(AC&&AC.state=='suspended')AC.resume();$('#gate').classList.add('off');cap(0);drawBun();drawMir();hud();busy=false;beat()};
 $('#vb').onclick=()=>{vib=!vib;$('#vb').style.opacity=vib?1:.4};
 /* ---------- finale ---------- */
-function end(){ended=true;busy=true;document.title='';if(AC)mg.gain.setTargetAtTime(0,AC.currentTime,.6);
+function end(){ended=true;busy=true;document.title=nameM;fav(mir);if(AC)mg.gain.setTargetAtTime(0,AC.currentTime,.6);
  const f=$('#fin'),L=$('#fl'),nm=esc(name),at=(ms,fn)=>setTimeout(fn,ms);f.classList.add('on');
  const say=(h,c='')=>{const d=document.createElement('div');d.className='ln '+c;d.innerHTML=h;L.append(d);requestAnimationFrame(()=>requestAnimationFrame(()=>d.classList.add('on')));return d};
  const tag=s=>'<div class="tag">'+s+'</div>',clr=()=>{L.innerHTML=''};
  at(2200,()=>say('最后一笼，已清理。'));
  at(5000,()=>{const d=say('<canvas width="200" height="320" style="width:120px;height:192px"></canvas><div class="sm">镜中的人</div>');d.querySelector('canvas').getContext('2d').drawImage(mir,0,0,200,320)});
  at(8500,()=>say('你一共咬了 '+bites.length+' 口。'));
- at(11500,()=>say('每一口，都咬在这个人身上。'));
+ at(11500,()=>say('每一口，都咬在这个人身上。'+(aw?'<br>其中 '+aw+' 口，是你离开页面时咬的。':'')+(pre?'<br>另有 '+pre+' 笼，你还没碰，就已少了一口。':'')));
  at(15000,()=>say(tag('品名：小笼包<br>寄件人：'+nm+'<br>配方：原料：'+nm)));
  at(19000,()=>{const d=say('<button>取消订阅</button>');d.querySelector('button').onclick=cancel});
  function cancel(){clr();say('订阅已取消。');at(3000,()=>say('房东留言：押金已退还。'));
